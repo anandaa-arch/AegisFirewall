@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
-import { Shield, Wifi, Clock, Cpu } from "lucide-react";
+import { Wifi, Clock, Cpu } from "lucide-react";
 import { useEffect, useState } from "react";
+import aegisLogo from "@/assets/aegis-logo.png";
 
 const Header = () => {
   const [time, setTime] = useState(new Date());
@@ -34,7 +35,14 @@ const Header = () => {
             whileHover={{ scale: 1.05 }}
             transition={{ type: "spring", stiffness: 400 }}
           >
-            <Shield size={32} className="text-cyan-glow" />
+            <img 
+              src={aegisLogo} 
+              alt="Aegis" 
+              className="w-8 h-auto drop-shadow-[0_0_10px_rgba(0,255,255,0.5)]"
+              style={{
+                filter: "brightness(0) saturate(100%) invert(84%) sepia(47%) saturate(1277%) hue-rotate(127deg) brightness(103%) contrast(103%)",
+              }}
+            />
             <motion.div
               className="absolute inset-0 bg-cyan-glow/20 rounded-full blur-xl"
               animate={{ opacity: [0.3, 0.6, 0.3] }}
