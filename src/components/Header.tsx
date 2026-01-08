@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Wifi, Clock, Cpu } from "lucide-react";
+import { Wifi, Clock, Cpu, Circle } from "lucide-react";
 import { useEffect, useState } from "react";
 import aegisLogo from "@/assets/aegis-logo.png";
 
@@ -22,7 +22,7 @@ const Header = () => {
 
   return (
     <motion.header
-      className="glass-panel px-6 py-4"
+      className="tech-panel px-6 py-4"
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
@@ -38,31 +38,26 @@ const Header = () => {
             <img 
               src={aegisLogo} 
               alt="Aegis" 
-              className="w-8 h-auto drop-shadow-[0_0_10px_rgba(0,255,255,0.5)]"
-              style={{
-                filter: "brightness(0) saturate(100%) invert(84%) sepia(47%) saturate(1277%) hue-rotate(127deg) brightness(103%) contrast(103%)",
-              }}
-            />
-            <motion.div
-              className="absolute inset-0 bg-cyan-glow/20 rounded-full blur-xl"
-              animate={{ opacity: [0.3, 0.6, 0.3] }}
-              transition={{ duration: 2, repeat: Infinity }}
+              className="w-8 h-auto"
+              style={{ filter: "brightness(0)" }}
             />
           </motion.div>
           <div>
-            <h1 className="text-xl font-bold tracking-wider text-glow-cyan text-foreground">
+            <h1 className="text-xl font-bold tracking-wider text-foreground">
               AEGIS SENTINEL
             </h1>
-            <p className="text-xs text-muted-foreground tracking-widest">
-              COGNITIVE FIREWALL v2.1
-            </p>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="tracking-widest">COGNITIVE FIREWALL</span>
+              <div className="w-1 h-1 rounded-full bg-foreground/30" />
+              <span>v2.1</span>
+            </div>
           </div>
         </div>
 
         {/* Status Indicators */}
         <div className="hidden md:flex items-center gap-8 text-xs">
           <div className="flex items-center gap-2 text-muted-foreground">
-            <Clock size={14} className="text-cyan-glow" />
+            <Clock size={14} />
             <span className="font-mono">{formatTime(time)}</span>
           </div>
           
@@ -73,19 +68,19 @@ const Header = () => {
             >
               <Wifi size={14} className="text-safe" />
             </motion.div>
-            <span className="text-safe">ONLINE</span>
+            <span className="text-safe font-mono">ONLINE</span>
           </div>
 
           <div className="flex items-center gap-2 text-muted-foreground">
-            <Cpu size={14} className="text-cyan-glow" />
-            <span>LLAMA-3 ACTIVE</span>
+            <Cpu size={14} />
+            <span className="font-mono">LLAMA-3</span>
           </div>
         </div>
 
         {/* Right Badge */}
-        <div className="hidden lg:flex items-center gap-2 px-4 py-2 rounded border border-cyan-glow/30 bg-black/40">
-          <div className="w-2 h-2 rounded-full bg-safe animate-pulse" />
-          <span className="text-xs text-muted-foreground">
+        <div className="hidden lg:flex items-center gap-3 px-4 py-2 tech-panel-black">
+          <Circle size={8} className="fill-safe text-safe" />
+          <span className="text-xs font-mono tracking-wider">
             AZURE SECURE
           </span>
         </div>

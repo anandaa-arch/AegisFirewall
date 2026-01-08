@@ -58,10 +58,6 @@ export default {
           DEFAULT: "hsl(var(--threat))",
           glow: "hsl(var(--threat-glow))",
         },
-        cyan: {
-          glow: "hsl(var(--cyan-glow))",
-          dim: "hsl(var(--cyan-dim))",
-        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -77,20 +73,10 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
-        "spin-slow": {
-          from: { transform: "rotate(0deg)" },
-          to: { transform: "rotate(360deg)" },
-        },
-        "pulse-ring": {
-          "0%, 100%": { opacity: "0.2", transform: "scale(1)" },
-          "50%": { opacity: "0.5", transform: "scale(1.05)" },
-        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "spin-slow": "spin-slow 20s linear infinite",
-        "pulse-ring": "pulse-ring 2s ease-in-out infinite",
       },
     },
   },

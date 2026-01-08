@@ -8,54 +8,47 @@
 
 @layer base {
   :root {
-    /* Aegis Sentinel - Deep Space Theme */
-    --background: 220 20% 2%;
-    --foreground: 180 100% 50%;
+    /* Neo-Brutalist Tech Theme - Light */
+    --background: 0 0% 90%;
+    --foreground: 0 0% 5%;
 
-    --card: 220 20% 4%;
-    --card-foreground: 180 100% 50%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 5%;
 
-    --popover: 220 20% 4%;
-    --popover-foreground: 180 100% 50%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 5%;
 
-    --primary: 180 100% 50%;
-    --primary-foreground: 220 20% 2%;
+    --primary: 0 0% 5%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 20% 8%;
-    --secondary-foreground: 180 100% 50%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 5%;
 
-    --muted: 220 20% 12%;
-    --muted-foreground: 180 40% 40%;
+    --muted: 0 0% 85%;
+    --muted-foreground: 0 0% 40%;
 
-    --accent: 180 100% 50%;
-    --accent-foreground: 220 20% 2%;
+    --accent: 0 0% 5%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 85% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --safe: 145 100% 45%;
-    --safe-foreground: 220 20% 2%;
+    --safe: 145 80% 42%;
+    --safe-foreground: 0 0% 100%;
 
-    --threat: 0 100% 50%;
-    --threat-glow: 0 100% 60%;
+    --threat: 0 85% 50%;
+    --threat-glow: 0 85% 60%;
 
-    --cyan-glow: 180 100% 50%;
-    --cyan-dim: 180 60% 30%;
+    --border: 0 0% 80%;
+    --input: 0 0% 96%;
+    --ring: 0 0% 5%;
 
-    --border: 180 40% 15%;
-    --input: 220 20% 8%;
-    --ring: 180 100% 50%;
-
-    --radius: 0.5rem;
-
-    --glass-bg: 0 0% 0% / 0.4;
-    --glass-border: 0 0% 100% / 0.1;
-    --glass-border-glow: 180 100% 50% / 0.3;
+    --radius: 0.25rem;
   }
 
   .dark {
-    --background: 220 20% 2%;
-    --foreground: 180 100% 50%;
+    --background: 0 0% 90%;
+    --foreground: 0 0% 5%;
   }
 }
 
@@ -67,208 +60,201 @@
   body {
     @apply bg-background text-foreground font-mono antialiased;
     font-family: 'JetBrains Mono', monospace;
-    background-color: #050505;
   }
 
   ::selection {
-    background: hsl(var(--cyan-glow) / 0.3);
+    background: hsl(var(--primary) / 0.2);
     color: hsl(var(--foreground));
   }
 }
 
 @layer components {
-  /* Glassmorphic Container */
-  .glass-panel {
-    @apply relative overflow-hidden;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius);
-  }
-
-  .glass-panel::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(
-      135deg,
-      rgba(0, 255, 255, 0.2) 0%,
-      transparent 50%,
-      rgba(0, 255, 255, 0.1) 100%
+  /* Angular Tech Panel */
+  .tech-panel {
+    @apply relative bg-card;
+    clip-path: polygon(
+      0 20px,
+      20px 0,
+      100% 0,
+      100% calc(100% - 20px),
+      calc(100% - 20px) 100%,
+      0 100%
     );
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
+    box-shadow: 
+      0 4px 20px rgba(0, 0, 0, 0.08),
+      0 2px 8px rgba(0, 0, 0, 0.04);
   }
 
-  /* Terminal Text Style */
+  .tech-panel-alt {
+    @apply relative bg-card;
+    clip-path: polygon(
+      0 0,
+      calc(100% - 20px) 0,
+      100% 20px,
+      100% 100%,
+      20px 100%,
+      0 calc(100% - 20px)
+    );
+    box-shadow: 
+      0 4px 20px rgba(0, 0, 0, 0.08),
+      0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .tech-panel-black {
+    @apply relative bg-foreground text-card;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Dot Grid Pattern */
+  .dot-grid {
+    background-image: radial-gradient(circle, hsl(var(--foreground) / 0.15) 1px, transparent 1px);
+    background-size: 12px 12px;
+  }
+
+  /* Diagonal Stripes */
+  .diagonal-stripes {
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 4px,
+      hsl(var(--muted)) 4px,
+      hsl(var(--muted)) 8px
+    );
+  }
+
+  /* Tech Border */
+  .tech-border {
+    @apply border border-foreground/10;
+  }
+
+  /* Terminal Text */
   .terminal-text {
-    @apply font-mono text-sm tracking-wide;
-    color: hsl(var(--cyan-glow));
-    text-shadow: 0 0 10px hsl(var(--cyan-glow) / 0.5);
+    @apply font-mono text-sm tracking-wide text-foreground;
   }
 
-  /* Glow Effects */
-  .glow-cyan {
-    box-shadow: 
-      0 0 20px hsl(var(--cyan-glow) / 0.3),
-      0 0 40px hsl(var(--cyan-glow) / 0.2),
-      inset 0 0 20px hsl(var(--cyan-glow) / 0.1);
-  }
-
-  .glow-green {
-    box-shadow: 
-      0 0 20px hsl(var(--safe) / 0.3),
-      0 0 40px hsl(var(--safe) / 0.2),
-      inset 0 0 20px hsl(var(--safe) / 0.1);
-  }
-
-  .glow-red {
-    box-shadow: 
-      0 0 20px hsl(var(--threat) / 0.4),
-      0 0 40px hsl(var(--threat) / 0.3),
-      inset 0 0 20px hsl(var(--threat) / 0.1);
-  }
-
-  .text-glow-cyan {
-    text-shadow: 0 0 10px hsl(var(--cyan-glow) / 0.8), 0 0 30px hsl(var(--cyan-glow) / 0.4);
-  }
-
-  .text-glow-green {
-    text-shadow: 0 0 10px hsl(var(--safe) / 0.8), 0 0 30px hsl(var(--safe) / 0.4);
-  }
-
-  .text-glow-red {
-    text-shadow: 0 0 10px hsl(var(--threat) / 0.8), 0 0 30px hsl(var(--threat) / 0.4);
-  }
-
-  /* Scan Button */
+  /* Scan Button - Light Theme */
   .scan-button {
     @apply relative px-8 py-4 font-mono font-bold uppercase tracking-widest;
-    background: linear-gradient(135deg, hsl(var(--cyan-glow) / 0.1), hsl(var(--cyan-glow) / 0.05));
-    border: 1px solid hsl(var(--cyan-glow) / 0.5);
-    color: hsl(var(--cyan-glow));
+    @apply bg-foreground text-card rounded-lg;
     transition: all 0.3s ease;
   }
 
   .scan-button:hover {
-    background: linear-gradient(135deg, hsl(var(--cyan-glow) / 0.2), hsl(var(--cyan-glow) / 0.1));
-    box-shadow: 
-      0 0 30px hsl(var(--cyan-glow) / 0.4),
-      0 0 60px hsl(var(--cyan-glow) / 0.2),
-      inset 0 0 20px hsl(var(--cyan-glow) / 0.1);
-    border-color: hsl(var(--cyan-glow));
     transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   }
 
   .scan-button:active {
     transform: translateY(0);
   }
 
+  .scan-button:disabled {
+    @apply opacity-50 cursor-not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Barcode Pattern */
+  .barcode {
+    background: repeating-linear-gradient(
+      90deg,
+      hsl(var(--foreground)) 0px,
+      hsl(var(--foreground)) 2px,
+      transparent 2px,
+      transparent 4px,
+      hsl(var(--foreground)) 4px,
+      hsl(var(--foreground)) 5px,
+      transparent 5px,
+      transparent 8px,
+      hsl(var(--foreground)) 8px,
+      hsl(var(--foreground)) 10px,
+      transparent 10px,
+      transparent 12px
+    );
+  }
+
+  /* Corner Markers */
+  .corner-marker {
+    @apply absolute w-4 h-4;
+    border: 1px solid hsl(var(--foreground) / 0.3);
+  }
+
+  .corner-marker-tl {
+    @apply top-0 left-0;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  .corner-marker-tr {
+    @apply top-0 right-0;
+    border-left: none;
+    border-bottom: none;
+  }
+
+  .corner-marker-bl {
+    @apply bottom-0 left-0;
+    border-right: none;
+    border-top: none;
+  }
+
+  .corner-marker-br {
+    @apply bottom-0 right-0;
+    border-left: none;
+    border-top: none;
+  }
+
   /* Glitch Effect */
   @keyframes glitch {
     0% { transform: translate(0); }
-    20% { transform: translate(-3px, 3px); }
-    40% { transform: translate(-3px, -3px); }
-    60% { transform: translate(3px, 3px); }
-    80% { transform: translate(3px, -3px); }
+    20% { transform: translate(-2px, 2px); }
+    40% { transform: translate(-2px, -2px); }
+    60% { transform: translate(2px, 2px); }
+    80% { transform: translate(2px, -2px); }
     100% { transform: translate(0); }
   }
 
-  @keyframes glitch-skew {
-    0% { transform: skew(0deg); }
-    20% { transform: skew(2deg); }
-    40% { transform: skew(-2deg); }
-    60% { transform: skew(1deg); }
-    80% { transform: skew(-1deg); }
-    100% { transform: skew(0deg); }
-  }
-
   .glitch-effect {
-    animation: glitch 0.3s ease-in-out infinite, glitch-skew 0.5s ease-in-out infinite;
+    animation: glitch 0.3s ease-in-out infinite;
   }
 
-  /* Coordinate Grid Animation */
-  @keyframes grid-scroll {
-    0% { background-position: 0 0; }
-    100% { background-position: 50px 50px; }
+  /* Safe state glow */
+  .safe-glow {
+    box-shadow: 0 0 30px rgba(34, 197, 94, 0.3);
   }
 
-  .coordinate-grid {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background-image: 
-      linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
-    background-size: 50px 50px;
-    animation: grid-scroll 20s linear infinite;
+  /* Threat state glow */
+  .threat-glow {
+    box-shadow: 0 0 30px rgba(239, 68, 68, 0.4);
   }
 
-  /* Pulse Animation */
-  @keyframes pulse-glow {
+  /* Pulse animation */
+  @keyframes tech-pulse {
     0%, 100% { opacity: 0.5; }
     50% { opacity: 1; }
   }
 
-  .pulse-glow {
-    animation: pulse-glow 2s ease-in-out infinite;
+  .tech-pulse {
+    animation: tech-pulse 2s ease-in-out infinite;
   }
 
-  /* Scanline Effect */
-  @keyframes scanline {
-    0% { transform: translateY(-100%); }
-    100% { transform: translateY(100vh); }
-  }
-
-  .scanline {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: linear-gradient(transparent, hsl(var(--cyan-glow) / 0.1), transparent);
-    animation: scanline 8s linear infinite;
-    pointer-events: none;
-  }
-
-  /* Shield Core Animations */
+  /* Rotate animation */
   @keyframes rotate-slow {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
   }
 
-  @keyframes rotate-fast {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-
   .rotate-slow {
-    animation: rotate-slow 20s linear infinite;
+    animation: rotate-slow 30s linear infinite;
   }
 
-  .rotate-fast {
-    animation: rotate-fast 2s linear infinite;
+  /* Scan animation */
+  @keyframes scan-line {
+    0% { top: 0%; opacity: 1; }
+    100% { top: 100%; opacity: 0.5; }
   }
 
-  /* Log Entry Animation */
-  @keyframes log-appear {
-    from { 
-      opacity: 0;
-      transform: translateX(-20px);
-    }
-    to { 
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  .log-entry {
-    animation: log-appear 0.3s ease-out forwards;
+  .scan-line {
+    animation: scan-line 1.5s ease-in-out infinite;
   }
 }

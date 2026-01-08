@@ -1,36 +1,47 @@
 import { motion, AnimatePresence } from "framer-motion";
+import { Shield, CheckCircle, XCircle, Loader } from "lucide-react";
 
 type SystemStatus = "idle" | "scanning" | "safe" | "threat";
 
 interface StatusDisplayProps {
   status: SystemStatus;
-  analysisResult?: string;
 }
 
-const StatusDisplay = ({ status, analysisResult }: StatusDisplayProps) => {
+const StatusDisplay = ({ status }: StatusDisplayProps) => {
   const getStatusText = () => {
     switch (status) {
       case "scanning":
-        return "DECRYPTING...";
+        return "DECRYPTING";
       case "safe":
-        return "PACKET VERIFIED";
+        return "VERIFIED";
       case "threat":
-        return "THREAT NEUTRALIZED";
+        return "BLOCKED";
       default:
-        return "SYSTEM IDLE";
+        return "IDLE";
+    }
+  };
+
+  const getStatusIcon = () => {
+    switch (status) {
+      case "scanning":
+        return <Loader size={20} className="animate-spin" />;
+      case "safe":
+        return <CheckCircle size={20} />;
+      case "threat":
+        return <XCircle size={20} />;
+      default:
+        return <Shield size={20} />;
     }
   };
 
   const getStatusColor = () => {
     switch (status) {
       case "safe":
-        return "text-safe text-glow-green";
+        return "text-safe bg-safe/10 border-safe/30";
       case "threat":
-        return "text-threat text-glow-red";
-      case "scanning":
-        return "text-cyan-glow text-glow-cyan";
+        return "text-threat bg-threat/10 border-threat/30";
       default:
-        return "text-cyan-glow text-glow-cyan";
+        return "text-foreground bg-foreground/5 border-foreground/20";
     }
   };
 
@@ -41,7 +52,7 @@ const StatusDisplay = ({ status, analysisResult }: StatusDisplayProps) => {
       case "safe":
         return "Payload cleared for transmission";
       case "threat":
-        return "Malicious content blocked";
+        return "Malicious content neutralized";
       default:
         return "Awaiting payload for analysis";
     }
@@ -56,19 +67,24 @@ const StatusDisplay = ({ status, analysisResult }: StatusDisplayProps) => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
           transition={{ duration: 0.3 }}
+          className="flex flex-col items-center"
         >
-          {/* Main Status */}
-          <motion.h2
-            className={`text-3xl md:text-4xl font-bold tracking-widest ${getStatusColor()} ${status === "threat" ? "glitch-effect" : ""}`}
-            animate={status === "scanning" ? { opacity: [1, 0.5, 1] } : {}}
-            transition={{ duration: 0.5, repeat: status === "scanning" ? Infinity : 0 }}
+          {/* Status Badge */}
+          <motion.div
+            className={`inline-flex items-center gap-2 px-6 py-3 rounded-lg border ${getStatusColor()} ${status === "threat" ? "glitch-effect" : ""}`}
+            initial={{ scale: 0.9 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 300 }}
           >
-            {getStatusText()}
-          </motion.h2>
+            {getStatusIcon()}
+            <span className="text-lg font-bold tracking-widest uppercase">
+              {getStatusText()}
+            </span>
+          </motion.div>
 
           {/* Subtext */}
           <motion.p
-            className="mt-3 text-sm text-muted-foreground uppercase tracking-wider"
+            className="mt-4 text-sm text-muted-foreground uppercase tracking-wider"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
@@ -82,10 +98,10 @@ const StatusDisplay = ({ status, analysisResult }: StatusDisplayProps) => {
               {[...Array(5)].map((_, i) => (
                 <motion.div
                   key={i}
-                  className="w-8 h-1 bg-cyan-glow/30 rounded-full overflow-hidden"
+                  className="w-8 h-1 bg-foreground/20 overflow-hidden"
                 >
                   <motion.div
-                    className="h-full bg-cyan-glow"
+                    className="h-full bg-foreground"
                     initial={{ width: "0%" }}
                     animate={{ width: "100%" }}
                     transition={{
@@ -98,25 +114,6 @@ const StatusDisplay = ({ status, analysisResult }: StatusDisplayProps) => {
                 </motion.div>
               ))}
             </div>
-          )}
-
-          {/* Result Badge */}
-          {(status === "safe" || status === "threat") && (
-            <motion.div
-              className={`mt-6 inline-flex items-center gap-2 px-4 py-2 rounded border ${
-                status === "safe"
-                  ? "border-safe/50 bg-safe/10 text-safe"
-                  : "border-threat/50 bg-threat/10 text-threat"
-              }`}
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", delay: 0.3 }}
-            >
-              <span className="w-2 h-2 rounded-full bg-current animate-pulse" />
-              <span className="text-xs font-bold tracking-widest uppercase">
-                {status === "safe" ? "Verified Safe" : "Blocked & Logged"}
-              </span>
-            </motion.div>
           )}
         </motion.div>
       </AnimatePresence>
