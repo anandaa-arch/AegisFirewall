@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import CoordinateGrid from "@/components/CoordinateGrid";
+import TechDecorations from "@/components/TechDecorations";
 import Header from "@/components/Header";
 import InputPanel from "@/components/InputPanel";
 import ShieldCore from "@/components/ShieldCore";
@@ -107,10 +107,10 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Background Effects */}
-      <CoordinateGrid />
+      {/* Background Decorations */}
+      <TechDecorations />
 
-      {/* Threat/Safe Overlay */}
+      {/* Status Overlay */}
       <AnimatePresence>
         {status === "threat" && (
           <motion.div
@@ -131,14 +131,14 @@ const Index = () => {
       </AnimatePresence>
 
       {/* Main Content */}
-      <div className="relative z-20 min-h-screen flex flex-col p-4 md:p-6 gap-4 md:gap-6">
+      <div className="relative z-20 min-h-screen flex flex-col p-6 md:p-8 gap-6">
         {/* Header */}
         <Header />
 
         {/* Main Grid */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[600px]">
           {/* Left Panel - Input */}
-          <div className="lg:col-span-3 min-h-[300px] lg:min-h-0">
+          <div className="lg:col-span-3 h-full">
             <InputPanel
               inputValue={inputValue}
               setInputValue={setInputValue}
@@ -148,37 +148,69 @@ const Index = () => {
           </div>
 
           {/* Center Panel - Shield Core */}
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-6 h-full">
             <motion.div
-              className="glass-panel h-full flex flex-col items-center justify-center py-12 px-6"
-              initial={{ opacity: 0, scale: 0.9 }}
+              className="tech-panel h-full flex flex-col items-center justify-center py-12 px-6 relative"
+              initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.3 }}
             >
+              {/* Number badge */}
+              <div className="absolute top-6 left-8 flex items-center gap-2">
+                <span className="text-5xl font-bold text-foreground/10">04</span>
+              </div>
+
+              {/* QR code decoration */}
+              <div className="absolute top-6 right-8">
+                <div className="w-12 h-12 grid grid-cols-4 gap-0.5">
+                  {[0,1,1,0,1,0,0,1,1,1,0,1,0,1,1,0].map((v, i) => (
+                    <div 
+                      key={i} 
+                      className={`${v ? 'bg-foreground' : 'bg-transparent'}`} 
+                    />
+                  ))}
+                </div>
+              </div>
+
               {/* Shield Core */}
               <ShieldCore status={status} />
 
               {/* Status Display */}
               <StatusDisplay status={status} />
+
+              {/* Bottom decoration */}
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4">
+                <div className="diagonal-stripes w-16 h-3" />
+                <div className="flex gap-1">
+                  {[...Array(5)].map((_, i) => (
+                    <div key={i} className="w-1 h-1 rounded-full bg-foreground/30" />
+                  ))}
+                </div>
+                <div className="diagonal-stripes w-16 h-3" />
+              </div>
             </motion.div>
           </div>
 
           {/* Right Panel - Logs */}
-          <div className="lg:col-span-3 min-h-[300px] lg:min-h-0">
+          <div className="lg:col-span-3 h-full">
             <LogPanel logs={logs} />
           </div>
         </div>
 
         {/* Footer */}
         <motion.footer
-          className="text-center text-xs text-muted-foreground py-2"
+          className="text-center py-2"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.6 }}
         >
-          <span className="tracking-widest">
-            AEGIS SENTINEL CORE • SOVEREIGN INFRASTRUCTURE • ZERO-TRUST ARCHITECTURE
-          </span>
+          <div className="flex items-center justify-center gap-4 text-[10px] text-muted-foreground tracking-widest">
+            <span>AEGIS SENTINEL CORE</span>
+            <div className="w-1 h-1 rounded-full bg-foreground/30" />
+            <span>SOVEREIGN INFRASTRUCTURE</span>
+            <div className="w-1 h-1 rounded-full bg-foreground/30" />
+            <span>ZERO-TRUST ARCHITECTURE</span>
+          </div>
         </motion.footer>
       </div>
     </div>
