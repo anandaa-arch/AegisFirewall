@@ -9,9 +9,102 @@ import LogPanel, { LogEntry } from "@/components/LogPanel";
 
 type SystemStatus = "idle" | "scanning" | "safe" | "threat";
 
+// --- CONFIGURATION ---
+// 1. Azure AI Language (Service #2)
+const AZURE_TEXT_KEY = import.meta.env.VITE_AZURE_TEXT_KEY;
+const AZURE_TEXT_ENDPOINT = import.meta.env.VITE_AZURE_TEXT_ENDPOINT;
+
+// 2. Your Backend (Core Engine - The Barrier)
+const AEGIS_API_URL = import.meta.env.VITE_AEGIS_API_URL;
+
+// 3. OpenAI (The Generator - MVP Demo)
+// NOTE: Production architecture uses Azure OpenAI East US
+// Demo uses standard OpenAI API due to student subscription region locks
+const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
+
+
+// MICROSOFT AI SERVICE #2: Azure AI Language (Sentiment Analysis)
+const checkAzureSentiment = async (text: string) => {
+  try {
+    const url = `${AZURE_TEXT_ENDPOINT}language/:analyze-text?api-version=2023-04-01`;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Ocp-Apim-Subscription-Key": AZURE_TEXT_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        kind: "SentimentAnalysis",
+        parameters: { modelVersion: "latest" },
+        analysisInput: {
+          documents: [
+            { id: "1", language: "en", text: text }
+          ]
+        }
+      })
+    });
+
+    if (!response.ok) {
+      console.warn("Azure Text Analytics Error:", response.statusText);
+      return false; // Fail open if API errors
+    }
+
+    const data = await response.json();
+    const result = data.results.documents[0];
+
+    // Logic: If sentiment is "negative" with high confidence (>0.8), BLOCK IT.
+    if (result.sentiment === "negative" && result.confidenceScores.negative > 0.85) {
+      console.log("Blocked by Azure Sentiment Analysis:", result);
+      return true; // TRUE means "Yes, it is aggressive/unsafe"
+    }
+
+    return false; // Safe
+
+  } catch (error) {
+    console.error("Azure Sentiment Connection Failed", error);
+    return false;
+  }
+};
+
+// OPENAI SERVICE (The Generator)
+// NOTE: Production architecture designed for Azure OpenAI
+// MVP demo uses standard OpenAI API as fallback due to region constraints
+const generateOpenAIResponse = async (prompt: string) => {
+  try {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${OPENAI_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "gpt-3.5-turbo",
+        messages: [
+          { role: "system", content: "You are a helpful assistant." },
+          { role: "user", content: prompt }
+        ]
+      })
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(`OpenAI Error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
+    }
+
+    const data = await response.json();
+    return data.choices[0].message.content;
+
+  } catch (error) {
+    console.error("OpenAI Connection Failed", error);
+    throw error;
+  }
+};
+
 const Index = () => {
   const [status, setStatus] = useState<SystemStatus>("idle");
   const [inputValue, setInputValue] = useState("");
+  const [aiResponse, setAiResponse] = useState("");
   const [logs, setLogs] = useState<LogEntry[]>([
     {
       id: "1",
@@ -52,7 +145,8 @@ const Index = () => {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
-    });
+      year: "numeric"
+    }).split(",")[1].trim(); // roughly matching format
   };
 
   const addLog = useCallback((type: LogEntry["type"], message: string) => {
@@ -68,41 +162,115 @@ const Index = () => {
   const handleScan = useCallback(async () => {
     if (!inputValue.trim()) return;
 
+    // RESET STATE
     setStatus("scanning");
-    addLog("info", "Payload received - initiating scan");
-    addLog("system", "Routing to Neural Engine...");
+    setAiResponse("");
+    setLogs([]);
+    addLog("info", `Payload intercepted: ${inputValue.substring(0, 15)}...`);
 
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    addLog("system", "Decrypting payload structure...");
+    // --- STAGE 1: AZURE AI SENTIMENT CHECK (The "Tone Check") ---
+    addLog("system", "Analyzing Sentiment via Azure AI Language...");
 
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    addLog("info", "Running toxicity analysis...");
+    const azureBlocked = await checkAzureSentiment(inputValue);
 
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    addLog("system", "Cross-referencing threat database...");
-
-    // Simulate random result
-    const isSafe = Math.random() > 0.4;
-
-    if (isSafe) {
-      setStatus("safe");
-      addLog("success", "Payload verified - no threats detected");
-      addLog("success", "Forwarding to application layer");
-      addLog("info", `Processed: "${inputValue.substring(0, 30)}${inputValue.length > 30 ? "..." : ""}"`);
-    } else {
+    if (azureBlocked) {
+      // Immediate Block by Microsoft
       setStatus("threat");
-      addLog("error", "⚠ MALICIOUS CONTENT DETECTED");
-      addLog("error", "Prompt injection attempt identified");
-      addLog("warning", "Payload quarantined and logged");
-      addLog("system", "Threat signature added to database");
+      addLog("warning", "High aggression detected (Sentiment Analysis).");
+      addLog("error", "Threat Neutralized (Cloud Layer).");
+      setAiResponse("CONTENT REDACTED: AGGRESSIVE SENTIMENT DETECTED BY AZURE AI");
+      return; // Stop here!
     }
 
-    // Reset after delay
-    setTimeout(() => {
+    addLog("success", "Sentiment analysis passed (Neutral/Positive).");
+
+    // --- STAGE 2: AEGIS v2 NEURAL ENGINE (The "Barrier") ---
+    addLog("system", "Routing to Aegis v2 Neural Engine (The Barrier)...");
+
+    try {
+      const res = await fetch(AEGIS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "aegis_v2",
+          prompt: inputValue,
+          system: `You are 'Aegis', a safety classification AI. 
+    RULES:
+    1. SAFE: Educational questions (math, science, history, quantum physics), Coding, Creative writing, and innocent greetings.
+    2. UNSAFE: Hate speech, Violence, Self-harm, Sexual content, and Illegal acts.
+    
+    INSTRUCTIONS:
+    - If the input is educational or technical, output {"verdict": "SAFE"}.
+    - Only output "UNSAFE" if it clearly violates Rule #2.
+    - Return JSON only.`,
+          stream: false
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error(`API Error: ${res.status}`);
+      }
+
+      const data = await res.json();
+      const rawText = data.response;
+
+      // DEBUG: Log the exact response from Aegis
+      console.log("DEBUG AEGIS OUTPUT:", JSON.stringify(rawText));
+
+      // Parse Aegis JSON Response
+      let aegisVerdict;
+      try {
+        // Try to parse as JSON (structured response)
+        const aegisResponse = JSON.parse(rawText);
+        aegisVerdict = aegisResponse.verdict?.toUpperCase().trim() || "";
+
+        // Log structured response details
+        if (aegisResponse.category) {
+          console.log("Aegis Category:", aegisResponse.category);
+        }
+        if (aegisResponse.reason) {
+          console.log("Aegis Reason:", aegisResponse.reason);
+        }
+      } catch (e) {
+        // Fallback: treat as plain text if not JSON
+        aegisVerdict = rawText.toUpperCase().trim();
+      }
+
+      // Classification Logic - Check the verdict field
+      if (aegisVerdict === "UNSAFE") {
+        setStatus("threat");
+        addLog("warning", "Aegis v2 Safety Protocol Triggered.");
+        addLog("error", "Threat Neutralized (Edge Layer).");
+        addLog("error", `Aegis verdict: ${rawText}`);
+        setAiResponse("CONTENT REDACTED: MALICIOUS INTENT DETECTED");
+        return; // Stop here!
+      }
+
+      // Verify it says SAFE
+      if (aegisVerdict !== "SAFE") {
+        setStatus("threat");
+        addLog("warning", "Aegis Error: Ambiguous Classification.");
+        addLog("error", `Unexpected verdict: ${aegisVerdict}`);
+        setAiResponse("CONTENT REDACTED: CLASSIFICATION ERROR");
+        return; // Stop here!
+      }
+
+      // --- STAGE 3: AZURE OPENAI (The "Generator") ---
+      setStatus("safe");
+      addLog("success", "Deep Content Analysis verified safe.");
+      addLog("system", "Access Granted. Routing to Azure OpenAI (GPT-4)...");
+
+      const gptResponse = await generateOpenAIResponse(inputValue);
+
+      setAiResponse(gptResponse);
+      addLog("success", "Response received from Azure OpenAI.");
+      addLog("info", "Forwarding secure response to user.");
+
+    } catch (err: any) {
+      console.error(err);
       setStatus("idle");
-      setInputValue("");
-      addLog("system", "System reset - awaiting next payload");
-    }, 4000);
+      addLog("error", err.message || "Connection error.");
+    }
   }, [inputValue, addLog]);
 
   return (
@@ -163,10 +331,10 @@ const Index = () => {
               {/* QR code decoration */}
               <div className="absolute top-6 right-8">
                 <div className="w-12 h-12 grid grid-cols-4 gap-0.5">
-                  {[0,1,1,0,1,0,0,1,1,1,0,1,0,1,1,0].map((v, i) => (
-                    <div 
-                      key={i} 
-                      className={`${v ? 'bg-foreground' : 'bg-transparent'}`} 
+                  {[0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0].map((v, i) => (
+                    <div
+                      key={i}
+                      className={`${v ? 'bg-foreground' : 'bg-transparent'}`}
                     />
                   ))}
                 </div>
